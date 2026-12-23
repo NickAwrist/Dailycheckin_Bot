@@ -1,5 +1,6 @@
 import { updateProfileCommand } from '../commands/updateProfile';
 import * as dbConnectionModule from '../database/dbConnection';
+import os from 'os';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { MongoClient, Db } from 'mongodb';
 import { ChatInputCommandInteraction } from 'discord.js';
@@ -35,7 +36,8 @@ beforeAll(async () => {
     const uri = mongod.getUri();
 
     // Connect to the in-memory database
-    client = new MongoClient(uri);
+    // Jest can't run the driver's dynamic import('os'), so pass the module in (NODE-7832)
+    client = new MongoClient(uri, { runtimeAdapters: { os } });
     await client.connect();
     db = client.db('test_database');
 
